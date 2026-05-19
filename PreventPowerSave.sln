@@ -1,11 +1,14 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.32014.148
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PreventPowerSaveApp", "PreventPowerSaveApp\PreventPowerSaveApp.csproj", "{61F9BE92-288D-4CBC-9EBA-DAEF1B91BEE9}"
 EndProject
-Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "Setup", "Setup\Setup.vdproj", "{33F1E255-2C48-45FA-B287-E4A6EBE82262}"
+Project("{930C7802-8A8C-48F9-8165-68863BCCD9DD}") = "PreventPowerSaveApp.Setup", "PreventPowerSaveApp.Setup\PreventPowerSaveApp.Setup.wixproj", "{8B2D5F1A-7C3E-4A9B-9E1F-3D5C7B9A1E2F}"
+	ProjectSection(ProjectDependencies) = postProject
+		{61F9BE92-288D-4CBC-9EBA-DAEF1B91BEE9} = {61F9BE92-288D-4CBC-9EBA-DAEF1B91BEE9}
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -17,8 +20,10 @@ Global
 		{61F9BE92-288D-4CBC-9EBA-DAEF1B91BEE9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{61F9BE92-288D-4CBC-9EBA-DAEF1B91BEE9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{61F9BE92-288D-4CBC-9EBA-DAEF1B91BEE9}.Release|Any CPU.Build.0 = Release|Any CPU
-		{33F1E255-2C48-45FA-B287-E4A6EBE82262}.Debug|Any CPU.ActiveCfg = Debug
-		{33F1E255-2C48-45FA-B287-E4A6EBE82262}.Release|Any CPU.ActiveCfg = Release
+		{8B2D5F1A-7C3E-4A9B-9E1F-3D5C7B9A1E2F}.Debug|Any CPU.ActiveCfg = Debug|x86
+		{8B2D5F1A-7C3E-4A9B-9E1F-3D5C7B9A1E2F}.Debug|Any CPU.Build.0 = Debug|x86
+		{8B2D5F1A-7C3E-4A9B-9E1F-3D5C7B9A1E2F}.Release|Any CPU.ActiveCfg = Release|x86
+		{8B2D5F1A-7C3E-4A9B-9E1F-3D5C7B9A1E2F}.Release|Any CPU.Build.0 = Release|x86
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -11,13 +11,11 @@ Originally created to work around policy-enforced screen lock timeouts.
 
 ## Installation
 
-A prebuilt installer is included in the repository under `Setup/Release/`:
+Build the installer from source (see [Build](#build)) and then:
 
-1. Run `Setup/Release/setup.exe`
+1. Run `publish/PreventLockScreenSetup.msi`
 2. Follow the installer wizard
 3. Launch **Prevent PowerSave** from the Start menu
-
-If you prefer to build from source, see the [Build](#build) section below.
 
 ## Features
 
@@ -36,20 +34,22 @@ If you prefer to build from source, see the [Build](#build) section below.
 **Prerequisites for building:**
 
 - Visual Studio 2022 with the **.NET desktop development** workload
-- NuGet CLI on your PATH (only needed for command-line builds)
-- To rebuild the installer (`.vdproj`): install the [Microsoft Visual Studio Installer Projects 2022](https://marketplace.visualstudio.com/items?itemName=VisualStudioClient.MicrosoftVisualStudio2022InstallerProjects) extension
+- [WiX Toolset v3.11](https://github.com/wixtoolset/wix3/releases) (only needed to build the installer)
 
 Open `PreventPowerSave.sln` in Visual Studio 2022 and build, or use MSBuild from the command line:
 
-```bash
-# Restore NuGet packages
-nuget restore PreventPowerSave.sln
+```powershell
+# Build the app only
+msbuild PreventPowerSaveApp\PreventPowerSaveApp.csproj /t:Restore;Build /p:Configuration=Release
 
-# Build Release
-msbuild PreventPowerSaveApp/PreventPowerSaveApp.csproj /p:Configuration=Release
+# Build the app + installer
+msbuild PreventPowerSaveApp.Setup\PreventPowerSaveApp.Setup.wixproj /p:Configuration=Release /p:Platform=x86
 ```
 
-Output lands in `PreventPowerSaveApp/bin/Release/`. To rebuild the installer, open the solution in Visual Studio, right-click the `Setup` project, and choose **Build**.
+The setup project automatically builds the app first and then runs `heat.exe` to harvest the `bin\Release` output into `AppFiles.wxs` before linking the MSI.
+
+- App output: `PreventPowerSaveApp\bin\Release\PreventPowerSave.exe`
+- Installer output: `publish\PreventLockScreenSetup.msi`
 
 ## Troubleshooting
 

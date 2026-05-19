@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+
+  <!--
+    Product Id="*"  -> ny ProductCode per build (kraeves af MajorUpgrade).
+    UpgradeCode er fast saa Windows Installer kan finde og fjerne aeldre versioner.
+    UpgradeCode er den samme som det gamle vdproj-installer havde, saa opgraderinger fra gammel installer virker.
+  -->
+  <Product Id="*"
+           Name="PreventPowerSave"
+           Language="1033"
+           Version="$(var.ProductVersion)"
+           Manufacturer="Martin Stark"
+           UpgradeCode="{848711E1-EC98-4C36-BFA5-EACBD57B8111}">
+
+    <Package InstallerVersion="500"
+             Compressed="yes"
+             InstallScope="perMachine"
+             Description="Prevent Lockscreen Setup"
+             Comments="This App prevents Windows from locking the screen (policy-enforced)." />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Add/Remove Programs -->
+    <Property Id="ARPHELPLINK"     Value="http://www.swn.nu" />
+    <Property Id="ARPURLINFOABOUT" Value="http://www.swn.nu" />
+    <Property Id="ARPCONTACT"      Value="Martin Stark" />
+    <Icon Id="AppIcon.ico" SourceFile="..\PreventPowerSaveApp\Resources\lightning.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+
+    <!-- Lad brugeren vaelge installationsmappe -->
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <UIRef Id="WixUI_InstallDir" />
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+
+    <!-- Mappestruktur -->
+    <Directory Id="TARGETDIR" Name="SourceDir">
+
+      <Directory Id="ProgramFilesFolder">
+        <Directory Id="ManufacturerFolder" Name="Martin Stark">
+          <Directory Id="INSTALLFOLDER" Name="PreventPowerSave" />
+        </Directory>
+      </Directory>
+
+      <Directory Id="DesktopFolder" />
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="AppMenuFolder" Name="PreventPowerSave" />
+      </Directory>
+
+    </Directory>
+
+    <!-- Genveje -->
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="AppShortcuts" Guid="{B1E3F5A7-2C4D-4E6F-8A9B-0C1D2E3F4A5B}">
+
+        <Shortcut Id="DesktopShortcut"
+                  Directory="DesktopFolder"
+                  Name="Prevent PowerSave"
+                  Description="Prevent Windows from locking the screen"
+                  Target="[INSTALLFOLDER]PreventPowerSave.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon.ico"
+                  IconIndex="0" />
+
+        <Shortcut Id="StartMenuShortcut"
+                  Directory="AppMenuFolder"
+                  Name="Prevent PowerSave"
+                  Description="Prevent Windows from locking the screen"
+                  Target="[INSTALLFOLDER]PreventPowerSave.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon.ico"
+                  IconIndex="0" />
+
+        <RemoveFolder Id="RemoveDesktopFolder" Directory="DesktopFolder" On="uninstall" />
+        <RemoveFolder Id="RemoveAppMenuFolder" Directory="AppMenuFolder" On="uninstall" />
+
+        <!-- Registry-noegle bruges som KeyPath (special folders kan ikke vaere KeyPath) -->
+        <RegistryValue Root="HKCU"
+                       Key="Software\Martin Stark\PreventPowerSave"
+                       Name="Installed"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- Feature -->
+    <Feature Id="ProductFeature" Title="PreventPowerSave" Level="1">
+      <ComponentGroupRef Id="AppFilesComponent" />
+      <ComponentRef Id="AppShortcuts" />
+    </Feature>
+
+  </Product>
+</Wix>

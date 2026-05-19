@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
+    <ProjectGuid>{8B2D5F1A-7C3E-4A9B-9E1F-3D5C7B9A1E2F}</ProjectGuid>
+    <SchemaVersion>2.0</SchemaVersion>
+    <OutputName>PreventLockScreenSetup</OutputName>
+    <OutputType>Package</OutputType>
+    <WixTargetsPath Condition=" '$(WixTargetsPath)' == '' AND '$(MSBuildExtensionsPath32)' != '' ">$(MSBuildExtensionsPath32)\Microsoft\WiX\v3.x\Wix.targets</WixTargetsPath>
+    <WixTargetsPath Condition=" '$(WixTargetsPath)' == '' ">$(MSBuildExtensionsPath)\Microsoft\WiX\v3.x\Wix.targets</WixTargetsPath>
+    <!-- Build-output fra app-projektet (bygges automatisk i BuildAppAndHarvest-target) -->
+    <AppSourceDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\PreventPowerSaveApp\bin\$(Configuration)'))</AppSourceDir>
+  </PropertyGroup>
+
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x86' ">
+    <OutputPath>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\publish'))\</OutputPath>
+    <IntermediateOutputPath>obj\Release\</IntermediateOutputPath>
+  </PropertyGroup>
+
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x86' ">
+    <OutputPath>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\publish'))\</OutputPath>
+    <IntermediateOutputPath>obj\Debug\</IntermediateOutputPath>
+    <DefineConstants>Debug</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);SourceDir=$(AppSourceDir);ProductVersion=1.0.0</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Product.wxs" />
+    <Compile Include="AppFiles.wxs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="License.rtf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <WixExtension Include="WixUIExtension">
+      <HintPath>$(WixExtDir)\WixUIExtension.dll</HintPath>
+      <Name>WixUIExtension</Name>
+    </WixExtension>
+  </ItemGroup>
+
+  <!-- Byg appen og harvest filer til AppFiles.wxs inden WiX-build -->
+  <Target Name="BuildAppAndHarvest" BeforeTargets="BeforeBuild">
+    <MSBuild Projects="$(MSBuildProjectDirectory)\..\PreventPowerSaveApp\PreventPowerSaveApp.csproj"
+             Targets="Restore;Build"
+             Properties="Configuration=$(Configuration);Platform=AnyCPU" />
+    <Exec Command="&quot;$(WixToolPath)heat.exe&quot; dir &quot;$(AppSourceDir)&quot; -nologo -sfrag -srd -sreg -scom -gg -cg AppFilesComponent -dr INSTALLFOLDER -var var.SourceDir -out &quot;$(MSBuildProjectDirectory)\AppFiles.wxs&quot;" />
+  </Target>
+
+  <Import Project="$(WixTargetsPath)" />
+
+</Project>
