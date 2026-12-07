@@ -17,12 +17,12 @@
     <AppSourceDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\PreventPowerSaveApp\bin\$(Configuration)'))</AppSourceDir>
   </PropertyGroup>
 
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x86' ">
+  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
     <OutputPath>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\publish'))\</OutputPath>
     <IntermediateOutputPath>obj\Release\</IntermediateOutputPath>
   </PropertyGroup>
 
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x86' ">
+  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
     <OutputPath>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\publish'))\</OutputPath>
     <IntermediateOutputPath>obj\Debug\</IntermediateOutputPath>
     <DefineConstants>Debug</DefineConstants>
