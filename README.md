@@ -13,9 +13,11 @@ Originally created to work around policy-enforced screen lock timeouts.
 
 Build the installer from source (see [Build](#build)) and then:
 
-1. Run `publish/PreventLockScreenSetup.msi`
-2. Follow the installer wizard
-3. Launch **Prevent PowerSave** from the Start menu
+1. Run `publish/PreventPowerSave.Setup.exe`
+2. Accept the license and select **Install** — an older version is removed and a running copy is closed first
+3. Select **Launch**, or start **Prevent PowerSave** from the Start menu
+
+Running the same setup again offers **Repair** and **Uninstall**. `PreventLockScreenSetup.msi` can still be installed on its own.
 
 ## Features
 
@@ -43,8 +45,8 @@ Open `PreventPowerSave.sln` in Visual Studio 2022 and build, or use MSBuild from
 # Build the app only
 msbuild PreventPowerSaveApp\PreventPowerSaveApp.csproj /t:Restore;Build /p:Configuration=Release
 
-# Build the app + installer
-msbuild PreventPowerSaveApp.Setup\PreventPowerSaveApp.Setup.wixproj /p:Configuration=Release /p:Platform=x86
+# Build the app + MSI + setup.exe
+msbuild PreventPowerSave.Bundle\PreventPowerSave.Bundle.wixproj /p:Configuration=Release /p:Platform=x86
 ```
 
 The setup project automatically builds the app first and then runs `heat.exe` to harvest the `bin\Release` output into `AppFiles.wxs` (generated, not in git) before linking the MSI. The MSI version is the app's `AssemblyVersion` in `Properties\AssemblyInfo.cs` — bump it for each release.
@@ -52,7 +54,8 @@ The setup project automatically builds the app first and then runs `heat.exe` to
 Installing a new MSI removes the old version first (also when the version is unchanged), closes a running Prevent PowerSave before replacing files, and starts the app when the install finishes.
 
 - App output: `PreventPowerSaveApp\bin\Release\PreventPowerSave.exe`
-- Installer output: `publish\PreventLockScreenSetup.msi`
+- MSI output: `publish\PreventLockScreenSetup.msi`
+- Setup output: `publish\PreventPowerSave.Setup.exe` — a WiX Burn bundle around the MSI, built in Release only. Only "Prevent PowerSave" is listed in Apps.
 
 ## Troubleshooting
 

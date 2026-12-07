@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  publish\PreventPowerSave.Setup.exe: a WiX 3.11 Burn bundle (Bundle.wxs) around the MSI.
+  Its version is the app's AssemblyVersion, the same as the MSI's.
+
+  Build: msbuild PreventPowerSave.Bundle\PreventPowerSave.Bundle.wixproj /p:Configuration=Release /p:Platform=x86
+  Building it also builds the MSI and the app.
+-->
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
+    <ProjectGuid>{52728455-1799-44FD-8A1F-06F6DDFD2095}</ProjectGuid>
+    <SchemaVersion>2.0</SchemaVersion>
+    <OutputName>PreventPowerSave.Setup</OutputName>
+    <OutputType>Bundle</OutputType>
+    <RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..'))\</RepoRoot>
+    <OutputPath>$(RepoRoot)publish\</OutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\</IntermediateOutputPath>
+    <DefineSolutionProperties>false</DefineSolutionProperties>
+
+    <AppExe>$(RepoRoot)PreventPowerSaveApp\bin\$(Configuration)\PreventPowerSave.exe</AppExe>
+    <DefineConstants>MsiFile=$(RepoRoot)publish\PreventLockScreenSetup.msi;IconFile=$(RepoRoot)PreventPowerSaveApp\Resources\lightning.ico;LicenseFile=$(RepoRoot)PreventPowerSaveApp.Setup\License.rtf;LogoFile=$(MSBuildProjectDirectory)\logo.png</DefineConstants>
+
+    <WixTargetsPath Condition=" '$(WixTargetsPath)' == '' AND '$(MSBuildExtensionsPath32)' != '' ">$(MSBuildExtensionsPath32)\Microsoft\WiX\v3.x\Wix.targets</WixTargetsPath>
+    <WixTargetsPath Condition=" '$(WixTargetsPath)' == '' ">$(MSBuildExtensionsPath)\Microsoft\WiX\v3.x\Wix.targets</WixTargetsPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Bundle.wxs" />
+    <Content Include="logo.png" />
+    <WixExtension Include="WixBalExtension">
+      <HintPath>$(WixExtDir)\WixBalExtension.dll</HintPath>
+      <Name>WixBalExtension</Name>
+    </WixExtension>
+  </ItemGroup>
+
+  <!-- The MSI (and with it the app) is built first. -->
+  <ItemGroup>
+    <ProjectReference Include="..\PreventPowerSaveApp.Setup\PreventPowerSaveApp.Setup.wixproj">
+      <Name>PreventPowerSaveApp.Setup</Name>
+      <Project>{8B2D5F1A-7C3E-4A9B-9E1F-3D5C7B9A1E2F}</Project>
+    </ProjectReference>
+  </ItemGroup>
+
+  <!-- The bundle version is the app version, read after the MSI and the app are built. -->
+  <Target Name="BundleVersion" DependsOnTargets="ResolveReferences" BeforeTargets="Compile">
+    <Error Condition="!Exists('$(AppExe)')" Text="The app is not built for $(Configuration): $(AppExe)" />
+    <GetAssemblyIdentity AssemblyFiles="$(AppExe)">
+      <Output TaskParameter="Assemblies" ItemName="AppAssembly" />
+    </GetAssemblyIdentity>
+    <PropertyGroup>
+      <AppVersion>%(AppAssembly.Version)</AppVersion>
+      <ProductVersion>$(AppVersion.Substring(0, $(AppVersion.LastIndexOf('.'))))</ProductVersion>
+      <DefineConstants>$(DefineConstants);ProductVersion=$(ProductVersion)</DefineConstants>
+    </PropertyGroup>
+    <Message Importance="high" Text="$(OutputName) $(ProductVersion)" />
+  </Target>
+
+  <Import Project="$(WixTargetsPath)" />
+
+</Project>

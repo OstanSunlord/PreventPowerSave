@@ -10,6 +10,11 @@ Project("{930C7802-8A8C-48F9-8165-68863BCCD9DD}") = "PreventPowerSaveApp.Setup",
 		{61F9BE92-288D-4CBC-9EBA-DAEF1B91BEE9} = {61F9BE92-288D-4CBC-9EBA-DAEF1B91BEE9}
 	EndProjectSection
 EndProject
+Project("{930C7802-8A8C-48F9-8165-68863BCCD9DD}") = "PreventPowerSave.Bundle", "PreventPowerSave.Bundle\PreventPowerSave.Bundle.wixproj", "{52728455-1799-44FD-8A1F-06F6DDFD2095}"
+	ProjectSection(ProjectDependencies) = postProject
+		{8B2D5F1A-7C3E-4A9B-9E1F-3D5C7B9A1E2F} = {8B2D5F1A-7C3E-4A9B-9E1F-3D5C7B9A1E2F}
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,6 +29,9 @@ Global
 		{8B2D5F1A-7C3E-4A9B-9E1F-3D5C7B9A1E2F}.Debug|Any CPU.Build.0 = Debug|x86
 		{8B2D5F1A-7C3E-4A9B-9E1F-3D5C7B9A1E2F}.Release|Any CPU.ActiveCfg = Release|x86
 		{8B2D5F1A-7C3E-4A9B-9E1F-3D5C7B9A1E2F}.Release|Any CPU.Build.0 = Release|x86
+		{52728455-1799-44FD-8A1F-06F6DDFD2095}.Debug|Any CPU.ActiveCfg = Release|x86
+		{52728455-1799-44FD-8A1F-06F6DDFD2095}.Release|Any CPU.ActiveCfg = Release|x86
+		{52728455-1799-44FD-8A1F-06F6DDFD2095}.Release|Any CPU.Build.0 = Release|x86
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

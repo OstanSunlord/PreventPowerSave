@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PreventPowerSave.Setup.exe: a WiX 3 Burn bundle around PreventLockScreenSetup.msi, like the CodeHive Studio setup.
+
+  Burn hides the MSI from "Apps"; only "Prevent PowerSave" is listed, and uninstalling it removes the app.
+  Running the same setup.exe again offers Repair and Uninstall. A newer setup.exe replaces an older one,
+  because the bundle's UpgradeCode never changes. The MSI keeps its own UpgradeCode, so it also replaces
+  a version installed from the MSI on its own or from the old .vdproj installer.
+
+  Built by PreventPowerSave.Bundle.wixproj, which passes the variables below.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
+     xmlns:bal="http://schemas.microsoft.com/wix/BalExtension">
+
+  <?ifndef ProductVersion ?>
+    <?error ProductVersion must be defined (the app assembly version) ?>
+  <?endif ?>
+
+  <Bundle Name="Prevent PowerSave"
+          Version="$(var.ProductVersion)"
+          Manufacturer="Martin Stark"
+          UpgradeCode="{12864BB9-1B67-4AA6-8D7A-003840E650F8}"
+          IconSourceFile="$(var.IconFile)"
+          HelpUrl="https://github.com/OstanSunlord/PreventPowerSave">
+
+    <BootstrapperApplicationRef Id="WixStandardBootstrapperApplication.RtfLicense">
+      <bal:WixStandardBootstrapperApplication
+          LicenseFile="$(var.LicenseFile)"
+          LogoFile="$(var.LogoFile)"
+          SuppressOptionsUI="yes"
+          ShowVersion="yes" />
+    </BootstrapperApplicationRef>
+
+    <!-- The MSI runs with Burn's UI, so its own "start after install" does not run.
+         The Launch button on the last page starts the app instead. -->
+    <Variable Name="LaunchTarget"
+              Value="[ProgramFilesFolder]Martin Stark\PreventPowerSave\PreventPowerSave.exe" />
+
+    <Chain>
+      <MsiPackage Id="PreventPowerSave" SourceFile="$(var.MsiFile)" Vital="yes" Compressed="yes" />
+    </Chain>
+  </Bundle>
+</Wix>
