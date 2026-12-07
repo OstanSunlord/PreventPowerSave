@@ -23,7 +23,8 @@ Build the installer from source (see [Build](#build)) and then:
 - **AFK prevention** — sends a 1-pixel mouse jiggle every 30 seconds when idle for ~4.5 minutes, keeping Teams and similar apps from marking you as away
 - **Time scheduler** — define hour-based time slots when power-save prevention should activate automatically
 - **System tray or window mode** — run as a compact system tray icon or a standard window
-- **Light / Dark theme** — switchable UI theme applied across all dialogs
+- **Windows 11 look** — Fluent-style windows with rounded corners, toggle switches, settings cards, icons, a live countdown and a themed title bar; sharp on high-DPI and mixed-DPI monitors
+- **Light / Dark / Follow Windows theme** — follows the Windows app theme and accent colour by default, and switches live when Windows does
 - **Toast notifications** — Windows toast notification on start and stop events
 - **Run on startup** — optional registry entry to launch with Windows
 - **Global hotkey** — `Ctrl+Alt+S` toggles start/stop from anywhere
@@ -72,7 +73,7 @@ The .NET Framework 4.7.2 runtime is missing. Download and install it from [Micro
 | Interval | Duration in minutes (used when Endless mode is off) |
 | Endless mode | Runs until manually stopped; progress bar switches to marquee style |
 | AFK prevention | Jiggle mouse when idle > 4.5 min to prevent Teams away status |
-| Theme | Light or Dark |
+| Theme | Use Windows setting (default), Light or Dark |
 | Run on startup | Adds/removes registry entry under `HKCU\...\Run` |
 | Run in system tray | Start minimized to tray instead of showing a window |
 | Scheduler | Hour-based time slots for automatic activation |
@@ -81,8 +82,9 @@ The .NET Framework 4.7.2 runtime is missing. Download and install it from [Micro
 
 | Item | Action |
 |---|---|
-| Header (app name) | Opens the status window |
-| Start | Starts power-save prevention |
+| Header (app name) | Opens the status window (a single left-click on the tray icon does the same) |
+| Start | Starts power-save prevention (timed or endless, as configured) |
 | Stop | Stops power-save prevention |
-| Configuration | Opens settings dialog |
-| Scheduler | Opens the scheduler dialog |
+| Schedule… | Opens the scheduler dialog |
+| Settings… | Opens the settings dialog |
+| Exit | Stops and closes the app |

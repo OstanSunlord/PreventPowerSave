@@ -1,25 +1,13 @@
-﻿using PreventPowerSave.CoreElements;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using PreventPowerSave.CoreElements;
 using System.Windows.Forms;
 
 namespace PreventPowerSave.Client.SystemTray.NotifyMenuItem
 {
-    internal class SchedulerNTCommand : MenuItem
+    internal class SchedulerNTCommand : TrayMenuItem
     {
-        internal SchedulerNTCommand() : base()
+        internal SchedulerNTCommand() : base("Sc&hedule…", "Scheduler", Themes.Glyphs.Calendar)
         {
-            Text = "&Scheduler";
-            Name = "Scheduler";
-            Click += SchedulerNTCommand_Click;
-        }
-
-        private void SchedulerNTCommand_Click(object sender, EventArgs e)
-        {
-            Controller.ShowSchedulerDialog(FormStartPosition.CenterScreen);
+            Click += (s, e) => Controller.ShowSchedulerDialog(FormStartPosition.CenterScreen);
         }
     }
 }

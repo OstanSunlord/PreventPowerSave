@@ -14,10 +14,16 @@ namespace PreventPowerSave.Client
             InitializeComponent();
             Text = text;
 
-            Controller.ConfigData.ThemeChanged += ConfigData_ThemeChanged;
+            btnAdd.Glyph = Themes.Glyphs.Add;
+            btnEdit.Glyph = Themes.Glyphs.Edit;
+            btnDelete.Glyph = Themes.Glyphs.Delete;
 
-            ChangeTheme();
+            dgvScheduler.ColumnHeadersDefaultCellStyle.Font = Themes.TextFont(9f, FontStyle.Bold);
+            dgvScheduler.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 0, 0, 0);
+            dgvScheduler.DefaultCellStyle.Padding = new Padding(8, 0, 0, 0);
+
             InitCells();
+            UpdateCommandState();
         }
 
         private void InitCells()
@@ -26,35 +32,58 @@ namespace PreventPowerSave.Client
             {
                 dgvScheduler.Rows.Add(item.Title, item.Start, item.End);
             }
+            dgvScheduler.ClearSelection();
         }
 
-        private void ConfigData_ThemeChanged(object sender, EventArgs e)
+        protected override void OnThemeApplied()
         {
-            ChangeTheme();
-        }
+            lbDescription.ForeColor = Themes.SecondaryForeColor;
+            lbEmpty.ForeColor = Themes.SecondaryForeColor;
+            lbEmpty.BackColor = Themes.CardColor;
 
-        private void ChangeTheme()
-        {
-            // Must be false so our ColumnHeadersDefaultCellStyle colours are
-            // actually rendered; with true, Windows overrides them with its own style.
+            // Must be false so our header colours are rendered instead of the system style.
             dgvScheduler.EnableHeadersVisualStyles = false;
 
-            dgvScheduler.BackgroundColor                                  = Themes.GridBackColor;
-            dgvScheduler.GridColor                                        = Themes.GridLineColor;
+            dgvScheduler.BackgroundColor = Themes.GridBackColor;
+            dgvScheduler.GridColor = Themes.GridLineColor;
 
-            dgvScheduler.DefaultCellStyle.BackColor                       = Themes.GridRowBackColor;
-            dgvScheduler.DefaultCellStyle.ForeColor                       = Themes.GridRowForeColor;
-            dgvScheduler.DefaultCellStyle.SelectionBackColor              = Themes.GridSelectionBackColor;
-            dgvScheduler.DefaultCellStyle.SelectionForeColor              = Themes.GridSelectionForeColor;
+            dgvScheduler.DefaultCellStyle.BackColor = Themes.GridRowBackColor;
+            dgvScheduler.DefaultCellStyle.ForeColor = Themes.GridRowForeColor;
+            dgvScheduler.DefaultCellStyle.SelectionBackColor = Themes.GridSelectionBackColor;
+            dgvScheduler.DefaultCellStyle.SelectionForeColor = Themes.GridSelectionForeColor;
 
-            dgvScheduler.AlternatingRowsDefaultCellStyle.BackColor        = Themes.GridRowAltBackColor;
-            dgvScheduler.AlternatingRowsDefaultCellStyle.ForeColor        = Themes.GridRowForeColor;
+            dgvScheduler.AlternatingRowsDefaultCellStyle.BackColor = Themes.GridRowAltBackColor;
+            dgvScheduler.AlternatingRowsDefaultCellStyle.ForeColor = Themes.GridRowForeColor;
 
-            dgvScheduler.ColumnHeadersDefaultCellStyle.BackColor          = Themes.GridHeaderBackColor;
-            dgvScheduler.ColumnHeadersDefaultCellStyle.ForeColor          = Themes.GridHeaderForeColor;
+            dgvScheduler.ColumnHeadersDefaultCellStyle.BackColor = Themes.GridHeaderBackColor;
+            dgvScheduler.ColumnHeadersDefaultCellStyle.ForeColor = Themes.GridHeaderForeColor;
+            dgvScheduler.ColumnHeadersDefaultCellStyle.SelectionBackColor = Themes.GridHeaderBackColor;
+            dgvScheduler.ColumnHeadersDefaultCellStyle.SelectionForeColor = Themes.GridHeaderForeColor;
+        }
 
-            dgvScheduler.RowHeadersDefaultCellStyle.BackColor             = Themes.GridHeaderBackColor;
-            dgvScheduler.RowHeadersDefaultCellStyle.ForeColor             = Themes.GridHeaderForeColor;
+        private void dgvScheduler_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            // Hours are stored as integers; show them as clock times.
+            if ((e.ColumnIndex == StartTid.Index || e.ColumnIndex == EndTime.Index) && e.Value is int hour)
+            {
+                e.Value = $"{hour:00}:00";
+                e.FormattingApplied = true;
+            }
+        }
+
+        private void UpdateCommandState()
+        {
+            bool hasSelection = dgvScheduler.SelectedRows.Count > 0;
+            btnEdit.Enabled = hasSelection;
+            btnDelete.Enabled = hasSelection;
+            lbEmpty.Visible = dgvScheduler.Rows.Count == 0;
+        }
+
+        private void dgvScheduler_SelectionChanged(object sender, EventArgs e) => UpdateCommandState();
+
+        private void dgvScheduler_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0) btnEdit_Click(sender, e);
         }
 
         private void btnClose_Click(object sender, EventArgs e)
@@ -95,7 +124,6 @@ namespace PreventPowerSave.Client
                     Start = start,
                     End = end
                 });
-
             }
 
             return list;
@@ -103,41 +131,34 @@ namespace PreventPowerSave.Client
 
         private void btnAdd_Click(object sender, EventArgs e)
         {
-            AddOrEditSchedulerDialog dialog = new AddOrEditSchedulerDialog("Add Schedule")
+            using (var dialog = new AddOrEditSchedulerDialog("Add schedule") { StartPosition = FormStartPosition.CenterParent })
             {
-                StartPosition = FormStartPosition.CenterParent
-            };
-
-            if (dialog.ShowDialog() == DialogResult.Yes)
-            {
-                int start = dialog.Start;
-                int end = dialog.End;
-                if (start == end && start == 0) end = 24;
-                if (start == end && start != 24) end++;
-                if (start == end && start != 0) start--;
-
-                dgvScheduler.Rows.Add(dialog.Title, start, end);
+                if (dialog.ShowDialog(this) == DialogResult.Yes)
+                {
+                    int index = dgvScheduler.Rows.Add(dialog.Title, dialog.Start, dialog.End);
+                    dgvScheduler.ClearSelection();
+                    dgvScheduler.Rows[index].Selected = true;
+                }
             }
+            UpdateCommandState();
         }
 
         private void btnEdit_Click(object sender, EventArgs e)
         {
-            if (dgvScheduler.SelectedRows.Count > 0)
+            if (dgvScheduler.SelectedRows.Count == 0) return;
+
+            var row = dgvScheduler.SelectedRows[0];
+            using (var dialog = new AddOrEditSchedulerDialog("Edit schedule") { StartPosition = FormStartPosition.CenterParent })
             {
-                AddOrEditSchedulerDialog dialog = new AddOrEditSchedulerDialog("Edit Schedule")
-                {
-                    StartPosition = FormStartPosition.CenterParent
-                };
+                dialog.Title = row.Cells[0].Value?.ToString();
+                dialog.SetStart(row.Cells[1].Value?.ToString());
+                dialog.SetEnd(row.Cells[2].Value?.ToString());
 
-                dialog.Title = dgvScheduler.SelectedRows[0].Cells[0].Value.ToString();
-                dialog.SetStart(dgvScheduler.SelectedRows[0].Cells[1].Value.ToString());
-                dialog.SetEnd(dgvScheduler.SelectedRows[0].Cells[2].Value.ToString());
-
-                if (dialog.ShowDialog() == DialogResult.Yes)
+                if (dialog.ShowDialog(this) == DialogResult.Yes)
                 {
-                    dgvScheduler.SelectedRows[0].Cells[0].Value = dialog.Title;
-                    dgvScheduler.SelectedRows[0].Cells[1].Value = dialog.Start;
-                    dgvScheduler.SelectedRows[0].Cells[2].Value = dialog.End;
+                    row.Cells[0].Value = dialog.Title;
+                    row.Cells[1].Value = dialog.Start;
+                    row.Cells[2].Value = dialog.End;
                 }
             }
         }
@@ -148,6 +169,7 @@ namespace PreventPowerSave.Client
             {
                 dgvScheduler.Rows.Remove(dgvScheduler.SelectedRows[0]);
             }
+            UpdateCommandState();
         }
     }
 }

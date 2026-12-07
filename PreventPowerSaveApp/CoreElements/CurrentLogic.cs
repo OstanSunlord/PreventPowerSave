@@ -1,4 +1,4 @@
-﻿using PreventPowerSave.CoreElements.State;
+using PreventPowerSave.CoreElements.State;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -83,6 +83,7 @@ namespace PreventPowerSave.CoreElements
             }
         }
         public DateTime EndDateTime => m_endDateTime;
+        public DateTime StartDateTime => m_startDateTime;
         public bool IsEndless => _endless;
 
         Timer SchedulerTimer
@@ -138,10 +139,10 @@ namespace PreventPowerSave.CoreElements
                 State = PROGRAM_STATE.Running;
 
                 string body = endless
-                    ? $"Windows is prevented from locking down{Environment.NewLine}Running in endless mode"
-                    : $"Windows is prevented from locking down{Environment.NewLine}End time is set to: {m_endDateTime.ToShortDateString()} {m_endDateTime.ToString("HH:mm")}";
+                    ? $"Your PC will stay awake until you stop it."
+                    : $"Your PC will stay awake until {m_endDateTime.ToShortTimeString()}.";
 
-                Notifications.Show(scheduler != null ? $"Scheduler <{scheduler.Title}> {Controller.ScreenName}" : Controller.ScreenName, body);
+                Notifications.Show(scheduler != null ? $"Schedule “{scheduler.Title}” started" : "Keeping your PC awake", body);
                 Started?.Invoke(this, EventArgs.Empty);
             }
         }
@@ -156,11 +157,18 @@ namespace PreventPowerSave.CoreElements
                 PowerUtilities.Shutdown();
                 State = PROGRAM_STATE.Idle;
 
-                Notifications.Show(Controller.ScreenName,
-                    $"Have ended after: {(int)DateTime.Now.Subtract(m_startDateTime).TotalMinutes} Minutes");
+                Notifications.Show("Stopped",
+                    $"Ran for {FormatDuration(DateTime.Now.Subtract(m_startDateTime))}. Your PC can sleep again.");
 
                 Stoped?.Invoke(this, EventArgs.Empty);
             }
+        }
+
+        private static string FormatDuration(TimeSpan span)
+        {
+            if (span.TotalMinutes < 1) return "less than a minute";
+            if (span.TotalHours < 1) return $"{(int)span.TotalMinutes} min";
+            return $"{(int)span.TotalHours} h {span.Minutes} min";
         }
 
         private void MainTimer_Elapsed(object sender, ElapsedEventArgs e)

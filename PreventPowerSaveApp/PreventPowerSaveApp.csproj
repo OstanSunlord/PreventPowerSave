@@ -37,6 +37,9 @@
   <PropertyGroup>
     <ApplicationIcon>Resources\lightning.ico</ApplicationIcon>
   </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
@@ -57,9 +60,24 @@
     <Compile Include="Client\Views\AButton.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="Client\Views\AButton.Designer.cs">
-      <DependentUpon>AButton.cs</DependentUpon>
+    <Compile Include="Client\Controls\Card.cs">
+      <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Client\Controls\IThemeAware.cs" />
+    <Compile Include="Client\Controls\ModernProgressBar.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Client\Controls\ToggleSwitch.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Client\SystemTray\ModernMenuRenderer.cs" />
+    <Compile Include="Client\SystemTray\NotifyMenuItem\ExitNTCommand.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Client\SystemTray\NotifyMenuItem\TrayMenuItem.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="CoreElements\NativeMethods.cs" />
     <Compile Include="Client\Views\AddOrEditSchedulerDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -167,6 +185,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+    <None Include="app.manifest" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\lightning.ico" />

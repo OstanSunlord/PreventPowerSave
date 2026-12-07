@@ -14,7 +14,7 @@ namespace PreventPowerSave.CoreElements
         [XmlAttribute("startup")]
         public bool RunOnStartUp { get; set; } = false;
         [XmlAttribute("theme")]
-        public THEMEMODE_STATE ThemeMode { get; set; } = THEMEMODE_STATE.LightMode;
+        public THEMEMODE_STATE ThemeMode { get; set; } = THEMEMODE_STATE.System;
         [XmlAttribute("tray")]
         public bool RunInSystemTray { get; set; } = true;
         [XmlAttribute("scheduler")]
@@ -91,7 +91,7 @@ namespace PreventPowerSave.CoreElements
             if (ThemeMode != theme)
             {
                 ThemeMode = theme;
-                ThemeChanged.Invoke(this, EventArgs.Empty);
+                ThemeChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 
@@ -106,7 +106,7 @@ namespace PreventPowerSave.CoreElements
 
         internal void SetInterval(string interVal)
         {
-            if (int.TryParse(interVal, out int value))
+            if (int.TryParse(interVal, out int value) && value > 0)
             {
                 Interval = value;
             }
@@ -131,7 +131,7 @@ namespace PreventPowerSave.CoreElements
                 }
             }
 
-            return THEMEMODE_STATE.LightMode;
+            return THEMEMODE_STATE.System;
         }
     }
 }

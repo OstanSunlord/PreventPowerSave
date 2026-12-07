@@ -30,121 +30,135 @@ namespace PreventPowerSave.Client
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            this.btnClose = new PreventPowerSave.Client.AButton(this.components);
-            this.btnConfig = new PreventPowerSave.Client.AButton(this.components);
+            this.lbStatus = new System.Windows.Forms.Label();
+            this.lbCountdown = new System.Windows.Forms.Label();
+            this.lbDetail = new System.Windows.Forms.Label();
+            this.pbWorkingStatus = new PreventPowerSave.Client.ModernProgressBar();
             this.bthStartAndStop = new PreventPowerSave.Client.AButton(this.components);
-            this.pbWorkingStatus = new System.Windows.Forms.ProgressBar();
-            this.lbEndTimeContext = new System.Windows.Forms.Label();
             this.btnScheduler = new PreventPowerSave.Client.AButton(this.components);
+            this.btnConfig = new PreventPowerSave.Client.AButton(this.components);
+            this.lbHotkey = new System.Windows.Forms.Label();
+            this.clockTimer = new System.Windows.Forms.Timer(this.components);
             this.SuspendLayout();
-            // 
-            // btnClose
-            // 
-            this.btnClose.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnClose.BackColor = System.Drawing.SystemColors.Control;
-            this.btnClose.ForeColor = System.Drawing.Color.Black;
-            this.btnClose.Location = new System.Drawing.Point(260, 82);
-            this.btnClose.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            this.btnClose.Name = "btnClose";
-            this.btnClose.Size = new System.Drawing.Size(75, 25);
-            this.btnClose.TabIndex = 2;
-            this.btnClose.Text = "Close";
-            this.btnClose.UseVisualStyleBackColor = false;
-            this.btnClose.Click += new System.EventHandler(this.btnClose_Click);
-            // 
-            // btnConfig
-            // 
-            this.btnConfig.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnConfig.BackColor = System.Drawing.SystemColors.Control;
-            this.btnConfig.ForeColor = System.Drawing.Color.Black;
-            this.btnConfig.Location = new System.Drawing.Point(179, 82);
-            this.btnConfig.Name = "btnConfig";
-            this.btnConfig.Size = new System.Drawing.Size(75, 25);
-            this.btnConfig.TabIndex = 1;
-            this.btnConfig.Text = "Config";
-            this.btnConfig.UseVisualStyleBackColor = false;
-            this.btnConfig.Click += new System.EventHandler(this.btnConfig_Click);
-            // 
-            // bthStartAndStop
-            // 
-            this.bthStartAndStop.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.bthStartAndStop.BackColor = System.Drawing.SystemColors.Control;
-            this.bthStartAndStop.ForeColor = System.Drawing.Color.Black;
-            this.bthStartAndStop.Location = new System.Drawing.Point(12, 82);
-            this.bthStartAndStop.Name = "bthStartAndStop";
-            this.bthStartAndStop.Size = new System.Drawing.Size(75, 25);
-            this.bthStartAndStop.TabIndex = 0;
-            this.bthStartAndStop.Text = "Start";
-            this.bthStartAndStop.UseVisualStyleBackColor = false;
-            this.bthStartAndStop.Click += new System.EventHandler(this.bthStartAndStop_Click);
-            // 
+            //
+            // lbStatus
+            //
+            this.lbStatus.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbStatus.Location = new System.Drawing.Point(22, 22);
+            this.lbStatus.Name = "lbStatus";
+            this.lbStatus.Size = new System.Drawing.Size(356, 20);
+            this.lbStatus.TabIndex = 1;
+            this.lbStatus.Text = "●  IDLE";
+            this.lbStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            //
+            // lbCountdown
+            //
+            this.lbCountdown.Font = new System.Drawing.Font("Segoe UI Semibold", 30F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbCountdown.Location = new System.Drawing.Point(16, 46);
+            this.lbCountdown.Name = "lbCountdown";
+            this.lbCountdown.Size = new System.Drawing.Size(368, 60);
+            this.lbCountdown.TabIndex = 2;
+            this.lbCountdown.Text = "2:00:00";
+            this.lbCountdown.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lbCountdown.UseMnemonic = false;
+            //
+            // lbDetail
+            //
+            this.lbDetail.AutoEllipsis = true;
+            this.lbDetail.Location = new System.Drawing.Point(22, 106);
+            this.lbDetail.Name = "lbDetail";
+            this.lbDetail.Size = new System.Drawing.Size(356, 22);
+            this.lbDetail.TabIndex = 3;
+            this.lbDetail.Text = "Press Start to keep your PC awake";
+            this.lbDetail.UseMnemonic = false;
+            //
             // pbWorkingStatus
-            // 
-            this.pbWorkingStatus.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.pbWorkingStatus.ForeColor = System.Drawing.SystemColors.Control;
-            this.pbWorkingStatus.Location = new System.Drawing.Point(12, 51);
+            //
+            this.pbWorkingStatus.Location = new System.Drawing.Point(24, 142);
             this.pbWorkingStatus.Name = "pbWorkingStatus";
-            this.pbWorkingStatus.Size = new System.Drawing.Size(323, 25);
-            this.pbWorkingStatus.TabIndex = 3;
-            this.pbWorkingStatus.Value = 50;
-            // 
-            // lbEndTimeContext
-            // 
-            this.lbEndTimeContext.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.lbEndTimeContext.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.lbEndTimeContext.Font = new System.Drawing.Font("Tahoma", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lbEndTimeContext.Location = new System.Drawing.Point(12, 9);
-            this.lbEndTimeContext.Name = "lbEndTimeContext";
-            this.lbEndTimeContext.Size = new System.Drawing.Size(323, 39);
-            this.lbEndTimeContext.TabIndex = 4;
-            this.lbEndTimeContext.Text = "End time: 10-01-2022 17:00";
-            this.lbEndTimeContext.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
+            this.pbWorkingStatus.Size = new System.Drawing.Size(352, 8);
+            this.pbWorkingStatus.TabIndex = 4;
+            //
+            // bthStartAndStop
+            //
+            this.bthStartAndStop.Kind = PreventPowerSave.Client.ButtonKind.Accent;
+            this.bthStartAndStop.Location = new System.Drawing.Point(24, 168);
+            this.bthStartAndStop.Name = "bthStartAndStop";
+            this.bthStartAndStop.Size = new System.Drawing.Size(352, 40);
+            this.bthStartAndStop.TabIndex = 5;
+            this.bthStartAndStop.Text = "Start";
+            this.bthStartAndStop.Click += new System.EventHandler(this.bthStartAndStop_Click);
+            //
             // btnScheduler
-            // 
-            this.btnScheduler.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnScheduler.BackColor = System.Drawing.SystemColors.Control;
-            this.btnScheduler.ForeColor = System.Drawing.Color.Black;
-            this.btnScheduler.Location = new System.Drawing.Point(98, 82);
+            //
+            this.btnScheduler.Kind = PreventPowerSave.Client.ButtonKind.Subtle;
+            this.btnScheduler.Location = new System.Drawing.Point(16, 222);
             this.btnScheduler.Name = "btnScheduler";
-            this.btnScheduler.Size = new System.Drawing.Size(75, 25);
+            this.btnScheduler.Size = new System.Drawing.Size(112, 34);
             this.btnScheduler.TabIndex = 6;
-            this.btnScheduler.Text = "Scheduler";
-            this.btnScheduler.UseVisualStyleBackColor = false;
+            this.btnScheduler.Text = "Schedule";
             this.btnScheduler.Click += new System.EventHandler(this.btnScheduler_Click);
-            // 
+            //
+            // btnConfig
+            //
+            this.btnConfig.Kind = PreventPowerSave.Client.ButtonKind.Subtle;
+            this.btnConfig.Location = new System.Drawing.Point(130, 222);
+            this.btnConfig.Name = "btnConfig";
+            this.btnConfig.Size = new System.Drawing.Size(108, 34);
+            this.btnConfig.TabIndex = 7;
+            this.btnConfig.Text = "Settings";
+            this.btnConfig.Click += new System.EventHandler(this.btnConfig_Click);
+            //
+            // lbHotkey
+            //
+            this.lbHotkey.AutoEllipsis = true;
+            this.lbHotkey.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbHotkey.Location = new System.Drawing.Point(238, 222);
+            this.lbHotkey.Name = "lbHotkey";
+            this.lbHotkey.Size = new System.Drawing.Size(140, 34);
+            this.lbHotkey.TabIndex = 8;
+            this.lbHotkey.Text = "Ctrl+Alt+S to start or stop";
+            this.lbHotkey.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.lbHotkey.UseMnemonic = false;
+            //
+            // clockTimer
+            //
+            this.clockTimer.Interval = 1000;
+            this.clockTimer.Tick += new System.EventHandler(this.clockTimer_Tick);
+            //
             // RunDialog
-            // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 16F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(347, 120);
-            this.Controls.Add(this.btnScheduler);
-            this.Controls.Add(this.lbEndTimeContext);
-            this.Controls.Add(this.pbWorkingStatus);
-            this.Controls.Add(this.bthStartAndStop);
+            //
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            this.ClientSize = new System.Drawing.Size(400, 272);
+            this.Controls.Add(this.lbHotkey);
             this.Controls.Add(this.btnConfig);
-            this.Controls.Add(this.btnClose);
-            this.Font = new System.Drawing.Font("Tahoma", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.Controls.Add(this.btnScheduler);
+            this.Controls.Add(this.bthStartAndStop);
+            this.Controls.Add(this.pbWorkingStatus);
+            this.Controls.Add(this.lbDetail);
+            this.Controls.Add(this.lbCountdown);
+            this.Controls.Add(this.lbStatus);
+            this.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
-            this.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.MaximizeBox = false;
             this.Name = "RunDialog";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Prevent Lockscreen";
+            this.Text = "Prevent PowerSave";
             this.ResumeLayout(false);
 
         }
 
         #endregion
 
-        private AButton btnClose;
-        private AButton btnConfig;
+        private System.Windows.Forms.Label lbStatus;
+        private System.Windows.Forms.Label lbCountdown;
+        private System.Windows.Forms.Label lbDetail;
+        private ModernProgressBar pbWorkingStatus;
         private AButton bthStartAndStop;
-        private System.Windows.Forms.ProgressBar pbWorkingStatus;
-        private System.Windows.Forms.Label lbEndTimeContext;
         private AButton btnScheduler;
+        private AButton btnConfig;
+        private System.Windows.Forms.Label lbHotkey;
+        private System.Windows.Forms.Timer clockTimer;
     }
 }

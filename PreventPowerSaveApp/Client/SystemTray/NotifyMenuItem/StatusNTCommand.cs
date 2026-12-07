@@ -1,30 +1,25 @@
-﻿using PreventPowerSave.CoreElements;
-using System.Windows.Forms;
+using PreventPowerSave.CoreElements;
+using PreventPowerSave.CoreElements.State;
+using System.Drawing;
 
 namespace PreventPowerSave.Client.SystemTray.NotifyMenuItem
 {
-    internal class StatusNTCommand : MenuItem
+    /// <summary>The menu header: app name and current state. Opens the main window.</summary>
+    internal class StatusNTCommand : TrayMenuItem
     {
-        internal StatusNTCommand() :base()
+        internal StatusNTCommand() : base(Controller.ScreenName, "Status", Themes.Glyphs.Lightning)
         {
-            Text = Controller.ScreenName;
-            Name = "Status";
-            Click += StatusNTCommand_Click;
-
-            Controller.CurrentLogic.StateChanged += CurrentKeepAlive_StateChanged;
+            Font = Themes.TextFont(9.75f, FontStyle.Bold);
+            Click += (s, e) => Controller.ShowRunDialog(this);
+            Controller.CurrentLogic.StateChanged += (s, e) => OnUiThread(UpdateText);
+            UpdateText();
         }
 
-        private void StatusNTCommand_Click(object sender, System.EventArgs e)
+        private void UpdateText()
         {
-            Controller.ShowRunDialog(this);
-        }
-
-        private void CurrentKeepAlive_StateChanged(object sender, StateChangedEventArgs e)
-        {
-            if(sender is CurrentLogic logic)
-            {
-                Text = $"{Controller.ScreenName} <{logic.State}>";                
-            }            
+            Text = Controller.CurrentLogic.State == PROGRAM_STATE.Running
+                ? $"{Controller.ScreenName}  ·  Active"
+                : Controller.ScreenName;
         }
     }
 }
