@@ -7,12 +7,13 @@ using System.Threading.Tasks;
 
 namespace PreventPowerSave.CoreElements.State
 {
-    [FlagsAttribute]
     public enum THEMEMODE_STATE
     {
-        [Description("Light Theme")]
+        [Description("Light")]
         LightMode = 0,
-        [Description("Dark Theme")]
-        DarkMode = 1
+        [Description("Dark")]
+        DarkMode = 1,
+        [Description("Use Windows setting")]
+        System = 2
     }
 }

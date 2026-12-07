@@ -1,67 +1,121 @@
-﻿using PreventPowerSave.CoreElements;
+using PreventPowerSave.Client.SystemTray.NotifyMenuItem;
+using PreventPowerSave.CoreElements;
+using PreventPowerSave.CoreElements.State;
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace PreventPowerSave.Client.SystemTray
 {
-    public class NotifyIconLogic
+    /// <summary>The tray icon, its tooltip and its Windows 11 style context menu.</summary>
+    public static class NotifyIconLogic
     {
         private static NotifyIcon _trayIcon;
-
-        public NotifyIconLogic()
-        {
-
-        }
+        private static ContextMenuStrip _menu;
+        private static SynchronizationContext _uiContext;
 
         public static NotifyIcon GetNotify(string text)
         {
             if (_trayIcon == null)
             {
-                _trayIcon = new NotifyIcon()
+                // Created on the UI thread: remember it so timer-thread events can be marshalled back.
+                _uiContext = SynchronizationContext.Current;
+
+                _menu = CreateMenu();
+                _trayIcon = new NotifyIcon
                 {
                     Icon = Properties.Resources.lightning,
-                    ContextMenu = GetContextMenu(),
+                    ContextMenuStrip = _menu,
                     Text = text
                 };
-                _trayIcon.DoubleClick += TrayIcon_DoubleClick;
+
+                // Single left-click opens the window, like modern tray apps.
+                _trayIcon.MouseUp += (s, e) =>
+                {
+                    if (e.Button == MouseButtons.Left) Controller.ShowRunDialog(s);
+                };
+
+                Controller.CurrentLogic.StateChanged += (s, e) => OnUiThread(UpdateTooltip);
+                Themes.Changed += (s, e) => OnUiThread(ApplyTheme);
+                UpdateTooltip();
             }
 
             _trayIcon.Visible = true;
             return _trayIcon;
         }
 
-        private static void TrayIcon_DoubleClick(object sender, EventArgs e)
+        internal static void OnUiThread(Action action)
         {
-            Controller.ShowRunDialog(sender);
+            if (_uiContext != null && SynchronizationContext.Current != _uiContext)
+                _uiContext.Post(_ => action(), null);
+            else
+                action();
         }
 
-        private static ContextMenu GetContextMenu()
+        private static ContextMenuStrip CreateMenu()
         {
-            var contextMenu = new ContextMenu(
-            new MenuItem[] {
-                new NotifyMenuItem.StatusNTCommand(),
-                new MenuItem("-"),
-                new NotifyMenuItem.StartNTCommand(),
-                new NotifyMenuItem.StopNTCommand(),
-                new MenuItem("-"),
-                new NotifyMenuItem.SchedulerNTCommand(),
-                new NotifyMenuItem.ConfigurationNTCommand(),
-                new MenuItem("-"),
-                new MenuItem("Exit", Exit)
+            var menu = new ContextMenuStrip
+            {
+                Renderer = new ModernMenuRenderer(),
+                ShowImageMargin = true,
+                Padding = new Padding(0, 4, 0, 4),
+                Font = Themes.TextFont(9.75f)
+            };
 
+            menu.Items.AddRange(new ToolStripItem[]
+            {
+                new StatusNTCommand(),
+                new ToolStripSeparator(),
+                new StartNTCommand(),
+                new StopNTCommand(),
+                new ToolStripSeparator(),
+                new SchedulerNTCommand(),
+                new ConfigurationNTCommand(),
+                new ToolStripSeparator(),
+                new ExitNTCommand()
             });
 
-            return contextMenu;
+            ApplyTheme(menu);
+            menu.Opening += (s, e) => ApplyTheme(menu);
+            menu.Opened += (s, e) => NativeMethods.SetCorners(menu.Handle, NativeMethods.CornerPreference.Round);
+            return menu;
         }
 
-        private static void Exit(object sender, EventArgs e)
+        private static void ApplyTheme() => ApplyTheme(_menu);
+
+        private static void ApplyTheme(ContextMenuStrip menu)
+        {
+            if (menu == null) return;
+
+            // The font height already follows the monitor's DPI (17 px at 100 %).
+            int iconSize = menu.Font.Height - 1;
+            menu.ImageScalingSize = new System.Drawing.Size(iconSize, iconSize);
+            menu.BackColor = Themes.CardColor;
+            menu.ForeColor = Themes.ForeColor;
+            foreach (var item in menu.Items.OfType<TrayMenuItem>())
+                item.ApplyTheme(iconSize);
+            menu.Invalidate();
+        }
+
+        private static void UpdateTooltip()
+        {
+            if (_trayIcon == null) return;
+
+            var logic = Controller.CurrentLogic;
+            string text;
+            if (logic.State != PROGRAM_STATE.Running) text = $"{Controller.ScreenName}\nIdle";
+            else if (logic.IsEndless) text = $"{Controller.ScreenName}\nActive — endless mode";
+            else text = $"{Controller.ScreenName}\nActive until {logic.EndDateTime.ToShortTimeString()}";
+
+            // NotifyIcon.Text is limited to 63 characters.
+            _trayIcon.Text = text.Length > 63 ? text.Substring(0, 63) : text;
+        }
+
+        internal static void Exit()
         {
             Controller.CurrentLogic.Stop();
-            _trayIcon.Visible = false;
+            if (_trayIcon != null) _trayIcon.Visible = false;
             Application.Exit();
         }
     }

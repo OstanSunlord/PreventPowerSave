@@ -1,35 +1,17 @@
-﻿using PreventPowerSave.CoreElements;
-using System.Windows.Forms;
+using PreventPowerSave.CoreElements;
+using PreventPowerSave.CoreElements.State;
 
 namespace PreventPowerSave.Client.SystemTray.NotifyMenuItem
 {
-    internal class StartNTCommand : MenuItem
+    internal class StartNTCommand : TrayMenuItem
     {
-        internal StartNTCommand() : base()
+        internal StartNTCommand() : base("&Start", "Start", Themes.Glyphs.Play)
         {
-            Text = "&Start";
-            Name = "Start";
-            Enabled = true;
-
-            Click += StartNTCommand_Click;
-
-            Controller.CurrentLogic.Started += CurrentKeepAlive_Started;
-            Controller.CurrentLogic.Stoped += CurrentKeepAlive_Stoped;
+            Click += (s, e) => Controller.StartConfigured();
+            Controller.CurrentLogic.StateChanged += (s, e) => OnUiThread(UpdateEnabled);
+            UpdateEnabled();
         }
 
-        private void CurrentKeepAlive_Stoped(object sender, System.EventArgs e)
-        {
-            Enabled = true;
-        }
-
-        private void CurrentKeepAlive_Started(object sender, System.EventArgs e)
-        {
-            Enabled = false;
-        }
-
-        private void StartNTCommand_Click(object sender, System.EventArgs e)
-        {
-            Controller.CurrentLogic.Start(Controller.ConfigData.Interval);
-        }
+        private void UpdateEnabled() => Enabled = Controller.CurrentLogic.State != PROGRAM_STATE.Running;
     }
 }

@@ -1,87 +1,114 @@
 using PreventPowerSave.CoreElements;
 using System;
-using System.Drawing;
 using System.Windows.Forms;
 
 namespace PreventPowerSave.Client
 {
+    /// <summary>
+    /// Base for every window in the app. Applies the current theme to the window
+    /// frame (dark title bar, caption colour, rounded corners on Windows 11) and to
+    /// all child controls, and re-applies it when the theme changes.
+    /// </summary>
     public partial class BaseDialog : Form
     {
         public BaseDialog()
         {
-            Controller.ConfigData.ThemeChanged += ConfigData_ThemeChanged;
+            // InitializeComponent() is not called here: each derived dialog runs its own.
             Icon = Properties.Resources.lightning;
+            KeyPreview = true;
+        }
 
-            // Sets the form surface colours immediately (constructor is fine for this).
-            // Child controls do NOT exist yet — ApplyTheme is a no-op here, which is
-            // intentional. OnLoad re-runs UpdateTheme once all controls are ready.
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Themes.Changed += Themes_Changed;
             UpdateTheme();
         }
 
-        // Re-apply after InitializeComponent() in the derived form has created
-        // all child controls — this is the call that actually themes them.
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            Themes.Changed -= Themes_Changed;
+            base.OnHandleDestroyed(e);
+        }
+
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
+            // Child controls created by InitializeComponent() in the derived form exist now.
             UpdateTheme();
         }
 
-        private void ConfigData_ThemeChanged(object sender, EventArgs e)
+        protected override void OnKeyDown(KeyEventArgs e)
         {
-            UpdateTheme();
+            base.OnKeyDown(e);
+            if (e.KeyCode == Keys.Escape && !e.Handled)
+            {
+                DialogResult = DialogResult.Cancel;
+                Close();
+            }
+        }
+
+        private void Themes_Changed(object sender, EventArgs e)
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+
+            if (InvokeRequired) BeginInvoke((Action)UpdateTheme);
+            else UpdateTheme();
         }
 
         private void UpdateTheme()
         {
-            if (InvokeRequired)
-            {
-                Invoke((Action)delegate { UpdateTheme(); });
-                return;
-            }
-
+            SuspendLayout();
             BackColor = Themes.BackColor;
             ForeColor = Themes.ForeColor;
             ApplyTheme(Controls);
+            OnThemeApplied();
+            ResumeLayout();
+
+            NativeMethods.ApplyWindowFrame(Handle, Themes.IsDark, Themes.BackColor, Themes.ForeColor, Themes.CardBorderColor);
+            Invalidate(true);
         }
 
-        /// <summary>
-        /// Recursively colours every child control that does not manage its own theme.
-        /// Controls that self-theme (AButton) or that need special treatment
-        /// (ProgressBar, DataGridView) are skipped here.
-        /// </summary>
-        private void ApplyTheme(Control.ControlCollection controls)
+        /// <summary>Override to colour controls that need more than the defaults (headings, grids).</summary>
+        protected virtual void OnThemeApplied() { }
+
+        private static void ApplyTheme(Control.ControlCollection controls)
         {
             foreach (Control ctrl in controls)
             {
-                // AButton handles flat-style + colours itself via OnCreateControl.
-                // ProgressBar: OS-drawn, colouring has no effect with visual styles.
-                // DataGridView: themed individually in SchedulerDialog.ChangeTheme().
-                if (ctrl is AButton || ctrl is ProgressBar || ctrl is DataGridView)
-                    continue;
-
-                ctrl.ForeColor = Themes.ForeColor;
-
-                if (ctrl is TextBox || ctrl is ComboBox || ctrl is NumericUpDown)
+                if (ctrl is IThemeAware themed)
                 {
-                    // Input fields use a dedicated colour so they stand out from
-                    // the form surface — important in dark mode.
+                    themed.ApplyTheme();
+                }
+                else if (ctrl is ComboBox combo)
+                {
+                    // Native styling: Windows draws a proper dark combo box with DarkMode_CFD.
+                    combo.FlatStyle = FlatStyle.Standard;
+                    combo.BackColor = Themes.InputBackColor;
+                    combo.ForeColor = Themes.ForeColor;
+                    NativeMethods.SetControlTheme(combo.Handle, Themes.IsDark, "DarkMode_CFD");
+                }
+                else if (ctrl is ScrollBar)
+                {
+                    NativeMethods.SetControlTheme(ctrl.Handle, Themes.IsDark, "DarkMode_Explorer");
+                }
+                else if (ctrl is TextBox || ctrl is NumericUpDown)
+                {
                     ctrl.BackColor = Themes.InputBackColor;
+                    ctrl.ForeColor = Themes.ForeColor;
                 }
-                else if (ctrl is Button)
+                else if (ctrl is DataGridView)
                 {
-                    ctrl.BackColor = Themes.BackColor;
+                    // Cells are themed by the owning dialog in OnThemeApplied();
+                    // its scroll bars are handled by the recursion below.
+                }
+                else
+                {
+                    ctrl.ForeColor = Themes.ForeColor;
                 }
 
-                if (ctrl is CheckBox cb)
-                {
-                    // UseVisualStyleBackColor = true causes Windows to ignore our
-                    // BackColor entirely and paint with the system theme.
-                    cb.UseVisualStyleBackColor = false;
-                    cb.BackColor = Themes.BackColor;
-                }
-
-                // Recurse into any container controls (GroupBox, Panel, etc.)
-                if (ctrl.Controls.Count > 0)
+                // Recurse into containers (cards, panels, settings rows).
+                if (ctrl.Controls.Count > 0 && !(ctrl is NumericUpDown))
                     ApplyTheme(ctrl.Controls);
             }
         }

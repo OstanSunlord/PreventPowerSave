@@ -1,6 +1,7 @@
 ﻿using PreventPowerSave.CoreElements;
 using PreventPowerSave.CoreElements.State;
 using System;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace PreventPowerSave.Client
@@ -11,22 +12,36 @@ namespace PreventPowerSave.Client
         {
             InitializeComponent();
             Text = text;
-
             ConfigData = configData;
+
+            rowDuration.Glyph = Themes.Glyphs.Stopwatch;
+            rowEndless.Glyph = Themes.Glyphs.Repeat;
+            rowAfk.Glyph = Themes.Glyphs.Person;
+            rowTheme.Glyph = Themes.Glyphs.Color;
+            rowTray.Glyph = Themes.Glyphs.Window;
+            rowStartup.Glyph = Themes.Glyphs.Power;
+
+            cbEndlessMode.CheckedChanged += (s, e) => nudInterval.Enabled = !cbEndlessMode.Checked;
         }
 
         public ConfigData ConfigData { get; }
 
         public string InterVal
         {
-            get => tbInterVal.Text;
-            set => tbInterVal.Text = value;
+            get => ((int)nudInterval.Value).ToString();
+            set
+            {
+                if (int.TryParse(value, out int minutes))
+                    nudInterval.Value = Math.Max(nudInterval.Minimum, Math.Min(nudInterval.Maximum, minutes));
+            }
         }
+
         public string ThemeMode
         {
             get => cbThemeSelect.Text;
-            set => cbThemeSelect.Text = value;
+            set => cbThemeSelect.SelectedItem = value;
         }
+
         public bool RunOnStartUp
         {
             get => cbRunOnStart.Checked;
@@ -53,10 +68,8 @@ namespace PreventPowerSave.Client
 
         protected override void OnLoad(EventArgs e)
         {
-            base.OnLoad(e);
-
             cbThemeSelect.Items.Clear();
-            foreach (THEMEMODE_STATE item in Enum.GetValues(typeof(THEMEMODE_STATE)))
+            foreach (THEMEMODE_STATE item in new[] { THEMEMODE_STATE.System, THEMEMODE_STATE.LightMode, THEMEMODE_STATE.DarkMode })
             {
                 cbThemeSelect.Items.Add(item.GetEnumDescription());
             }
@@ -67,6 +80,15 @@ namespace PreventPowerSave.Client
             RunInSystemTray = ConfigData.RunInSystemTray;
             EndlessMode = ConfigData.EndlessMode;
             AfkPreventionEnabled = ConfigData.AfkPreventionEnabled;
+            nudInterval.Enabled = !EndlessMode;
+
+            base.OnLoad(e);
+        }
+
+        protected override void OnThemeApplied()
+        {
+            lbSessionHeader.ForeColor = Themes.ForeColor;
+            lbAppHeader.ForeColor = Themes.ForeColor;
         }
 
         private void btn_Click(object sender, EventArgs e)

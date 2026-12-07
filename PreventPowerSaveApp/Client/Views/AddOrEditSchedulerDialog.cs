@@ -1,12 +1,6 @@
 ﻿using PreventPowerSave.CoreElements;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace PreventPowerSave.Client
@@ -16,32 +10,44 @@ namespace PreventPowerSave.Client
         public AddOrEditSchedulerDialog(string text)
         {
             InitializeComponent();
-
             Text = text;
+            lbHeader.Text = text;
 
+            // From: 00:00 – 23:00, To: 01:00 – 24:00
+            for (int hour = 0; hour < 24; hour++) cbStart.Items.Add($"{hour:00}:00");
+            for (int hour = 1; hour <= 24; hour++) cbEnd.Items.Add($"{hour:00}:00");
+
+            Start = 8;
+            End = 17;
+
+            txTitle.TextChanged += (s, e) => lbError.Text = string.Empty;
+            cbStart.SelectedIndexChanged += (s, e) => lbError.Text = string.Empty;
+            cbEnd.SelectedIndexChanged += (s, e) => lbError.Text = string.Empty;
         }
 
         public string Title
         {
-            get => txTitle.Text;
+            get => txTitle.Text.Trim();
             set => txTitle.Text = value;
         }
 
+        /// <summary>Start hour, 0–23.</summary>
         public int Start
         {
-            get => (int)nubStart.Value;
-            private set => nubStart.Value = value;
+            get => cbStart.SelectedIndex;
+            private set => cbStart.SelectedIndex = Math.Max(0, Math.Min(23, value));
         }
 
+        /// <summary>End hour, 1–24.</summary>
         public int End
         {
-            get => (int)nubEnd.Value;
-            private set => nubEnd.Value = value;
+            get => cbEnd.SelectedIndex + 1;
+            private set => cbEnd.SelectedIndex = Math.Max(1, Math.Min(24, value)) - 1;
         }
 
         internal void SetStart(string start)
         {
-            if(int.TryParse(start, out int value))
+            if (int.TryParse(start, out int value))
             {
                 Start = value;
             }
@@ -51,8 +57,17 @@ namespace PreventPowerSave.Client
         {
             if (int.TryParse(end, out int value))
             {
-                End = value;
+                // 0 has always meant midnight at the end of the day.
+                End = value == 0 ? 24 : value;
             }
+        }
+
+        protected override void OnThemeApplied()
+        {
+            lbError.ForeColor = Themes.Danger;
+            lbTitleHeader.ForeColor = Themes.SecondaryForeColor;
+            lbStartHeader.ForeColor = Themes.SecondaryForeColor;
+            lbEndHeader.ForeColor = Themes.SecondaryForeColor;
         }
 
         private void btn_Click(object sender, EventArgs e)
@@ -64,28 +79,25 @@ namespace PreventPowerSave.Client
             }
         }
 
-        private void VaildataInput()
+        private string ValidateInput()
         {
-            if (string.IsNullOrEmpty(Title)) throw new Exception("Title can be Empty.");
-            if(End < Start && End != 0) throw new Exception("Start and End can be the same.");
+            if (string.IsNullOrEmpty(Title)) return "Give the schedule a name.";
+            if (End <= Start) return "The end time must be after the start time.";
+            return null;
         }
 
         private void AddOrEditSchedulerDialog_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (DialogResult == DialogResult.Yes)
-            {
-                try
-                {
-                    VaildataInput();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(ex.Message, "Vaildata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    e.Cancel = true;
-                    return;
-                }
-            }
+            if (DialogResult != DialogResult.Yes) return;
 
+            string error = ValidateInput();
+            if (error != null)
+            {
+                lbError.Text = error;
+                e.Cancel = true;
+                DialogResult = DialogResult.None;
+                (string.IsNullOrEmpty(Title) ? (Control)txTitle : cbEnd).Focus();
+            }
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using PreventPowerSave.Client;
+using PreventPowerSave.Client;
 using PreventPowerSave.Client.SystemTray.NotifyMenuItem;
 using System;
 using System.Windows.Forms;
@@ -16,81 +16,71 @@ namespace PreventPowerSave.CoreElements
         public static RunDialog RunDialog { get; set; } = null;
         public static CurrentLogic CurrentLogic { get; } = new CurrentLogic();
 
-        public static void ShowConfigurationDialog(FormStartPosition formStartPosition) =>
-            ShowConfigurationDialog(formStartPosition, true);
-
-        private static void ShowConfigurationDialog(FormStartPosition formStartPosition, bool firstRun)
+        /// <summary>Starts with the configured mode: endless or the configured interval.</summary>
+        internal static void StartConfigured()
         {
-            try
+            if (ConfigData.EndlessMode)
+                CurrentLogic.StartEndless();
+            else
+                CurrentLogic.Start(ConfigData.Interval);
+        }
+
+        public static void ShowConfigurationDialog(FormStartPosition formStartPosition)
+        {
+            if (ConfigurationDialog != null)
             {
-                if (ConfigurationDialog == null)
-                {
-                    ConfigurationDialog = new ConfigurationDialog(ConfigData, "Configuration")
-                    {
-                        StartPosition = formStartPosition
-                    };
-                }
-
-                if (ConfigurationDialog.ShowDialog() == DialogResult.Yes)
-                {
-                    ConfigData.SetInterval(ConfigurationDialog.InterVal);
-                    ConfigData.SetThemeMode(ConfigurationDialog.ThemeMode);
-                    ConfigData.SetRunOnStartUp(ConfigurationDialog.RunOnStartUp);
-                    ConfigData.SetRunInSystemTray(ConfigurationDialog.RunInSystemTray);
-                    ConfigData.SetEndlessMode(ConfigurationDialog.EndlessMode);
-                    ConfigData.SetAfkPreventionEnabled(ConfigurationDialog.AfkPreventionEnabled);
-                    ConfigData.Save();
-                    ApplyAfkPrevention();
-                }
-
-                ConfigurationDialog.Dispose();
-            }
-            catch (ObjectDisposedException e)
-            {
-                ConfigurationDialog = null;
-                GC.Collect();
-                GC.WaitForPendingFinalizers();
-
-                if (!firstRun) throw e;
-                ShowConfigurationDialog(formStartPosition, false);
+                ConfigurationDialog.Activate();
                 return;
+            }
+
+            using (ConfigurationDialog = new ConfigurationDialog(ConfigData, "Settings") { StartPosition = formStartPosition })
+            {
+                try
+                {
+                    if (ConfigurationDialog.ShowDialog() == DialogResult.Yes)
+                    {
+                        ConfigData.SetInterval(ConfigurationDialog.InterVal);
+                        ConfigData.SetThemeMode(ConfigurationDialog.ThemeMode);
+                        ConfigData.SetRunOnStartUp(ConfigurationDialog.RunOnStartUp);
+                        ConfigData.SetRunInSystemTray(ConfigurationDialog.RunInSystemTray);
+                        ConfigData.SetEndlessMode(ConfigurationDialog.EndlessMode);
+                        ConfigData.SetAfkPreventionEnabled(ConfigurationDialog.AfkPreventionEnabled);
+                        ConfigData.Save();
+                        ApplyAfkPrevention();
+                    }
+                }
+                finally
+                {
+                    ConfigurationDialog = null;
+                }
             }
         }
 
         internal static void ShowSchedulerDialog(FormStartPosition formStartPosition)
-             => ShowSchedulerDialog(formStartPosition, true);
-        private static void ShowSchedulerDialog(FormStartPosition formStartPosition, bool firstRun)
         {
-            try
+            if (SchedulerDialog != null)
             {
-                if(SchedulerDialog == null)
-                {
-                    SchedulerDialog = new SchedulerDialog("Time Scheduler")
-                    {
-                        StartPosition = formStartPosition
-                    };
-                }
-
-                if(SchedulerDialog.ShowDialog() == DialogResult.Yes)
-                {
-                    Schedulers.Override(SchedulerDialog.GetSchedulerList());
-                    ConfigData.SetScheduler(Schedulers.GetConfigString());
-                    ConfigData.Save();
-                }
-
-                SchedulerDialog.Dispose();
+                SchedulerDialog.Activate();
+                return;
             }
-            catch(ObjectDisposedException e)
-            {
-                SchedulerDialog = null;
-                GC.Collect();
-                GC.WaitForPendingFinalizers();
 
-                if (!firstRun) throw e;
-                ShowSchedulerDialog(formStartPosition, false);
+            using (SchedulerDialog = new SchedulerDialog("Schedule") { StartPosition = formStartPosition })
+            {
+                try
+                {
+                    if (SchedulerDialog.ShowDialog() == DialogResult.Yes)
+                    {
+                        Schedulers.Override(SchedulerDialog.GetSchedulerList());
+                        ConfigData.SetScheduler(Schedulers.GetConfigString());
+                        ConfigData.Save();
+                    }
+                }
+                finally
+                {
+                    SchedulerDialog = null;
+                }
             }
         }
-
 
         internal static void ApplyAfkPrevention()
         {
@@ -100,34 +90,26 @@ namespace PreventPowerSave.CoreElements
                 AfkPrevention.Stop();
         }
 
-        internal static void ShowRunDialog(object sender) =>
-            ShowRunDialog(sender, true);
-        internal static void ShowRunDialog(object sender, bool firstRun)
+        internal static void ShowRunDialog(object sender)
         {
-            try
+            if (RunDialog != null)
             {
-                if (RunDialog == null)
-                {
-                    RunDialog = new RunDialog(sender);
-                    RunDialog.ShowDialog();
-                    RunDialog = null;
-                    GC.Collect();
-                    GC.WaitForPendingFinalizers();
-                }
-                else
-                {
-                    RunDialog.Focus();
-                }
-            }
-            catch (ObjectDisposedException e)
-            {
-                RunDialog = null;
-                GC.Collect();
-                GC.WaitForPendingFinalizers();
-
-                if (!firstRun) throw e;
-                ShowRunDialog(sender, false);
+                if (RunDialog.WindowState == FormWindowState.Minimized)
+                    RunDialog.WindowState = FormWindowState.Normal;
+                RunDialog.Activate();
                 return;
+            }
+
+            using (RunDialog = new RunDialog(sender))
+            {
+                try
+                {
+                    RunDialog.ShowDialog();
+                }
+                finally
+                {
+                    RunDialog = null;
+                }
             }
         }
     }
