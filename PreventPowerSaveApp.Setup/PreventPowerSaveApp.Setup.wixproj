@@ -11,6 +11,9 @@
     <WixTargetsPath Condition=" '$(WixTargetsPath)' == '' AND '$(MSBuildExtensionsPath32)' != '' ">$(MSBuildExtensionsPath32)\Microsoft\WiX\v3.x\Wix.targets</WixTargetsPath>
     <WixTargetsPath Condition=" '$(WixTargetsPath)' == '' ">$(MSBuildExtensionsPath)\Microsoft\WiX\v3.x\Wix.targets</WixTargetsPath>
     <!-- Build-output fra app-projektet (bygges automatisk i BuildAppAndHarvest-target) -->
+    <DefineSolutionProperties>false</DefineSolutionProperties>
+    <!-- ICE61 advarer om AllowSameVersionUpgrades, som er med vilje (se MajorUpgrade i Product.wxs). -->
+    <SuppressIces>ICE61</SuppressIces>
     <AppSourceDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\PreventPowerSaveApp\bin\$(Configuration)'))</AppSourceDir>
   </PropertyGroup>
 
@@ -26,7 +29,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <DefineConstants>$(DefineConstants);SourceDir=$(AppSourceDir);ProductVersion=1.0.0</DefineConstants>
+    <DefineConstants>$(DefineConstants);SourceDir=$(AppSourceDir)</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -36,6 +39,7 @@
 
   <ItemGroup>
     <Content Include="License.rtf" />
+    <None Include="HarvestFilter.xslt" />
   </ItemGroup>
 
   <ItemGroup>
@@ -43,14 +47,32 @@
       <HintPath>$(WixExtDir)\WixUIExtension.dll</HintPath>
       <Name>WixUIExtension</Name>
     </WixExtension>
+    <WixExtension Include="WixUtilExtension">
+      <HintPath>$(WixExtDir)\WixUtilExtension.dll</HintPath>
+      <Name>WixUtilExtension</Name>
+    </WixExtension>
   </ItemGroup>
 
-  <!-- Byg appen og harvest filer til AppFiles.wxs inden WiX-build -->
+  <!--
+    Byg appen, harvest bin-mappen til AppFiles.wxs og brug appens AssemblyVersion som MSI-version.
+    heat.exe: komponent-GUIDs ud fra installationsstien (-ag), saa AppFiles.wxs kun aendrer sig naar filerne gor;
+    HarvestFilter.xslt udelader *.pdb. AppFiles.wxs genereres ved hvert build og er ikke i git.
+  -->
   <Target Name="BuildAppAndHarvest" BeforeTargets="BeforeBuild">
     <MSBuild Projects="$(MSBuildProjectDirectory)\..\PreventPowerSaveApp\PreventPowerSaveApp.csproj"
              Targets="Restore;Build"
              Properties="Configuration=$(Configuration);Platform=AnyCPU" />
-    <Exec Command="&quot;$(WixToolPath)heat.exe&quot; dir &quot;$(AppSourceDir)&quot; -nologo -sfrag -srd -sreg -scom -gg -cg AppFilesComponent -dr INSTALLFOLDER -var var.SourceDir -out &quot;$(MSBuildProjectDirectory)\AppFiles.wxs&quot;" />
+    <Exec Command="&quot;$(WixToolPath)heat.exe&quot; dir &quot;$(AppSourceDir)&quot; -nologo -sfrag -srd -sreg -scom -ag -t &quot;$(MSBuildProjectDirectory)\HarvestFilter.xslt&quot; -cg AppFilesComponent -dr INSTALLFOLDER -var var.SourceDir -out &quot;$(MSBuildProjectDirectory)\AppFiles.wxs&quot;" />
+
+    <GetAssemblyIdentity AssemblyFiles="$(AppSourceDir)\PreventPowerSave.exe">
+      <Output TaskParameter="Assemblies" ItemName="AppAssembly" />
+    </GetAssemblyIdentity>
+    <PropertyGroup>
+      <AppVersion>%(AppAssembly.Version)</AppVersion>
+      <ProductVersion>$(AppVersion.Substring(0, $(AppVersion.LastIndexOf('.'))))</ProductVersion>
+      <DefineConstants>$(DefineConstants);ProductVersion=$(ProductVersion)</DefineConstants>
+    </PropertyGroup>
+    <Message Importance="high" Text="$(OutputName) $(ProductVersion)" />
   </Target>
 
   <Import Project="$(WixTargetsPath)" />

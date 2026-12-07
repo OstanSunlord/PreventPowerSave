@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
+     xmlns:util="http://schemas.microsoft.com/wix/UtilExtension">
 
   <!--
     Product Id="*"  -> ny ProductCode per build (kraeves af MajorUpgrade).
     UpgradeCode er fast saa Windows Installer kan finde og fjerne aeldre versioner.
     UpgradeCode er den samme som det gamle vdproj-installer havde, saa opgraderinger fra gammel installer virker.
+    ProductVersion er appens AssemblyVersion (Properties\AssemblyInfo.cs), sendt med af .wixproj.
   -->
+  <?ifndef ProductVersion ?>
+    <?error ProductVersion must be defined (the app assembly version) ?>
+  <?endif ?>
   <Product Id="*"
            Name="PreventPowerSave"
            Language="1033"
@@ -19,7 +24,25 @@
              Description="Prevent Lockscreen Setup"
              Comments="This App prevents Windows from locking the screen (policy-enforced)." />
 
-    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <!-- Fjern den gamle version foer den nye installeres. AllowSameVersionUpgrades lader et nyt build med
+         samme version erstatte det installerede i stedet for at tilfoeje en ekstra post i "Apps". -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+
+    <!-- Luk appen foer filer udskiftes eller fjernes (installation, opgradering, reparation, afinstallation):
+         foerst en close-besked saa tray-appen stopper paent, derefter stoppes processen efter 5 sekunder.
+         Ingen genstart. -->
+    <util:CloseApplication Id="CloseRunningApp" Target="PreventPowerSave.exe"
+                           CloseMessage="yes" Timeout="5" TerminateProcess="1" RebootPrompt="no" />
+
+    <!-- Start appen naar installation eller opgradering er faerdig (ikke ved afinstallation og ikke ved
+         stille installation). Immediate custom actions koerer som brugeren, saa appen ikke koerer elevated. -->
+    <SetProperty Id="WixShellExecTarget" Value="[INSTALLFOLDER]PreventPowerSave.exe"
+                 Before="LaunchApp" Sequence="execute" />
+    <CustomAction Id="LaunchApp" BinaryKey="WixCA" DllEntry="WixShellExec" Impersonate="yes" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="LaunchApp" After="InstallFinalize">NOT (REMOVE~="ALL") AND UILevel &gt;= 3</Custom>
+    </InstallExecuteSequence>
     <MediaTemplate EmbedCab="yes" />
 
     <!-- Add/Remove Programs -->

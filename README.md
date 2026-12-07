@@ -47,7 +47,9 @@ msbuild PreventPowerSaveApp\PreventPowerSaveApp.csproj /t:Restore;Build /p:Confi
 msbuild PreventPowerSaveApp.Setup\PreventPowerSaveApp.Setup.wixproj /p:Configuration=Release /p:Platform=x86
 ```
 
-The setup project automatically builds the app first and then runs `heat.exe` to harvest the `bin\Release` output into `AppFiles.wxs` before linking the MSI.
+The setup project automatically builds the app first and then runs `heat.exe` to harvest the `bin\Release` output into `AppFiles.wxs` (generated, not in git) before linking the MSI. The MSI version is the app's `AssemblyVersion` in `Properties\AssemblyInfo.cs` — bump it for each release.
+
+Installing a new MSI removes the old version first (also when the version is unchanged), closes a running Prevent PowerSave before replacing files, and starts the app when the install finishes.
 
 - App output: `PreventPowerSaveApp\bin\Release\PreventPowerSave.exe`
 - Installer output: `publish\PreventLockScreenSetup.msi`
